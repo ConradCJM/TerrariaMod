@@ -24,7 +24,7 @@ namespace SomethingCreative.Content.Projectiles.AntiLegoAFKBoss
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 600; // 10 seconds
+            Projectile.timeLeft = 360; // 10 seconds
         }
         public override void AI()
         {

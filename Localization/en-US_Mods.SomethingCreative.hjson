@@ -320,5 +320,9 @@ Projectiles: {
 	WarningLine.DisplayName: Warning Line
 }
 
-DamageClasses.TankitõrjujaDamage.DisplayName: Tankitõrjuja Damage
+DamageClasses: {
+	TankitõrjujaDamage.DisplayName: Tankitõrjuja Damage
+	MamboDamage.DisplayName: Mambo Damage
+}
+
 NPCs.AntiLegoAFKBoss.DisplayName: Mambo

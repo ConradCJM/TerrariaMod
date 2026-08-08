@@ -99,27 +99,48 @@ namespace SomethingCreative.Content.NPCS.Hostile
             switch ((int)NPC.ai[StateSlot])
             {
                 case 0:
-                    WaveAttack();
+                    XAroundPlayers(60);
+                    CrossAroundPlayers(120);
+                    WaveAttack(1);
                     break;
                 case 1:
-                    HoverAroundPlayerProj(player, 0, -400);
+                    HoverAroundPlayerProj(2, player, 180, 0, -400);
                     break;
                 case 2:
-                    ProjectileSpew();
+                    ProjectileSpew(3);
+                    HoverAroundPlayer(player, -260f, -500f);
                     break;
 
                 case 3:
-                    SpiralBurst(3,10f);
+                    SpiralBurst(4,300,2,10f);
                     break;
                 case 4:
-                    GridBurst(player, 8);
+                    GridBurst(5,player, 240, 8);
+                    HoverAroundPlayer(player, 200f, -300f);
+                    break;
+                case 5:
+                    ProjectileSpew(0,600);
+                    CrossAroundPlayers(0);
+
+                    CrossAroundPlayers(120);
+                    XAroundPlayers(120);
+
+                    CrossAroundPlayers(240);
+
+                    CrossAroundPlayers(360);
+                    XAroundPlayers(360);
+
+                    XAroundPlayers(480);
+
+                    CrossAroundPlayers(600);
+                    XAroundPlayers(600);
                     break;
 
             }
 
             NPC.ai[StateTimerSlot]++; // increment timer
         }
-        private void HoverAroundPlayerProj(Player player, float hoverX = 0, float hoverY = -250, int damage = 200)
+        private void HoverAroundPlayerProj(int nextPhase,Player player, int duration = 180, float hoverX = 0, float hoverY = -250, int damage = 200)
         {
             
             Vector2 hoverOffset = new Vector2(hoverX, hoverY);
@@ -151,13 +172,32 @@ namespace SomethingCreative.Content.NPCS.Hostile
                 );
             }
 
-            if (NPC.ai[StateTimerSlot] > 300)
-                ChangeState(Main.rand.Next(5));
+            if (NPC.ai[StateTimerSlot] > duration)
+                ChangeState(nextPhase);
 
         }
 
+        private void HoverAroundPlayer(Player player, float hoverX = 0, float hoverY = -250, int damage = 200)
+        {
+
+            Vector2 hoverOffset = new Vector2(hoverX, hoverY);
+            Vector2 targetPos = player.Center + hoverOffset;
+
+            //movement speed
+            float speed = 10f;
+            float inertia = 40f;
+
+            //direction toward the hover position
+            Vector2 move = targetPos - NPC.Center;
+
+            if (move.Length() > speed)
+                move = move.SafeNormalize(Vector2.Zero) * speed;
+
+            //smooth movement (inertia) thanks co pilot im a dumbass
+            NPC.velocity = (NPC.velocity * (inertia - 1) + move) / inertia;
+        }
         //ai generated cause when i tried it myself for over an hour i lowkey started crashing out
-        private void WaveAttack(int count = 2, int damage = 200)
+        private void WaveAttack(int nextPhase, int duration = 300, int count = 2, int damage = 200)
         {
             if (NPC.ai[StateTimerSlot] % 17 != 0) return;
             NPC.velocity = new Vector2(0, -0.3f);
@@ -172,7 +212,7 @@ namespace SomethingCreative.Content.NPCS.Hostile
 
             // Offsets shrink over time
             float horizontalOffset = MathHelper.Lerp(2000f, 0f, t);
-            float verticalRange = MathHelper.Lerp(1300f, 0f, t);
+            float verticalRange = 1300f;
 
             // LEFT WAVES
             for (int j = 0; j < count; j++)
@@ -194,13 +234,13 @@ namespace SomethingCreative.Content.NPCS.Hostile
                 Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, new Vector2(0f, -speed), projType, damage, 0f, Main.myPlayer);
             }
 
-            if (NPC.ai[StateTimerSlot] > 300)
-                ChangeState(Main.rand.Next(5));
+            if (NPC.ai[StateTimerSlot] > duration)
+                ChangeState(nextPhase);
         }
 
 
 
-        private void ProjectileSpew(int damage = 200)
+        private void ProjectileSpew(int nextPhase, int duration = 180, int damage = 200)
         {
             // Fire every 10 ticks
             if (NPC.ai[StateTimerSlot] % 10 == 0)
@@ -237,13 +277,14 @@ namespace SomethingCreative.Content.NPCS.Hostile
                 }
             }
 
-            //end attack after 180 ticks
-            if (NPC.ai[StateTimerSlot] > 180)
-                ChangeState(Main.rand.Next(5));
+            //end attack after X ticks
+            if (NPC.ai[StateTimerSlot] > duration)
+                ChangeState(nextPhase);
         }
 
 
-        private void SpiralBurst(int ProjectileCount = 1, float baseSpeed = 12f, int damage = 200)
+
+        private void SpiralBurst(int nextPhase, int duration = 240, int ProjectileCount = 1, float baseSpeed = 12f, int damage = 200)
         {
             NPC.velocity = new Vector2(0, -0.8f);
             NPC.ai[SubStateSlot] += 0.15f; // rotation speed
@@ -270,14 +311,14 @@ namespace SomethingCreative.Content.NPCS.Hostile
                 );
             }
 
-            if (NPC.ai[StateTimerSlot] > 300)
-                ChangeState(Main.rand.Next(5));
+            if (NPC.ai[StateTimerSlot] > duration)
+                ChangeState(nextPhase);
         }
 
-        private void GridBurst(Player player,int count = 12, int damage = 200)
+        private void GridBurst(int nextPhase, Player player ,int duration = 240,int count = 12, int damage = 200,float speed = 14f)
         {
             int projType = ModContent.ProjectileType<BossBullet1>();
-            float speed = 14f;
+            
 
             for (int i = 0; i < Main.maxPlayers; i++)
             {
@@ -303,7 +344,7 @@ namespace SomethingCreative.Content.NPCS.Hostile
                         Vector2 spawnPos = new Vector2(x, top);
                         Vector2 velocity = new Vector2(0f, speed);
 
-                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, 0, 0f);
+                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, damage, 0f);
                     }
 
                     // bottom → top warning
@@ -313,7 +354,7 @@ namespace SomethingCreative.Content.NPCS.Hostile
                         Vector2 spawnPos = new Vector2(x, bottom);
                         Vector2 velocity = new Vector2(0f, -speed);
 
-                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, 0, 0f);
+                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, damage, 0f);
                     }
 
                     // left → right warning
@@ -323,7 +364,7 @@ namespace SomethingCreative.Content.NPCS.Hostile
                         Vector2 spawnPos = new Vector2(left, y);
                         Vector2 velocity = new Vector2(speed, 0f);
 
-                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, 0, 0f);
+                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, damage, 0f);
                     }
 
                     // right → left warning
@@ -333,17 +374,82 @@ namespace SomethingCreative.Content.NPCS.Hostile
                         Vector2 spawnPos = new Vector2(right, y);
                         Vector2 velocity = new Vector2(-speed, 0f);
 
-                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, 0, 0f);
+                        Projectile.NewProjectile(NPC.GetSource_FromAI(), spawnPos, velocity, projType, damage, 0f);
                     }
 
                 }
             }
             // End attack after 4 seconds
-            if (NPC.ai[StateTimerSlot] > 240)
-                ChangeState(Main.rand.Next(5));
+            if (NPC.ai[StateTimerSlot] > duration)
+                ChangeState(nextPhase);
         }
-        
-        
+
+        private void CrossAroundPlayers(int SpawnTick, int damage = 200, float speed = 10f, float offset = 600f)
+        {
+            int projType = ModContent.ProjectileType<BossBullet1>();
+
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player p = Main.player[i];
+
+                if (!p.active || p.dead)
+                    continue;
+
+                float left = p.Center.X - offset;
+                float right = p.Center.X + offset;
+                float top = p.Center.Y - offset;
+                float bottom = p.Center.Y + offset;
+                float playerCenterX = p.Center.X;
+                float playerCenterY = p.Center.Y;
+
+                if (NPC.ai[StateTimerSlot] == SpawnTick)
+                {
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(playerCenterX, top), new Vector2(0f, speed), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(playerCenterX, bottom), new Vector2(0f, -speed), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(left, playerCenterY), new Vector2(speed, 0f), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(right, playerCenterY), new Vector2(-speed, 0f), projType, damage, 0f);
+                    
+                }
+
+                
+
+            }
+        }
+        private void XAroundPlayers(int SpawnTick, int damage = 200, float speed = 10f, float offset = 600f)
+        {
+            int projType = ModContent.ProjectileType<BossBullet1>();
+
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player p = Main.player[i];
+
+                if (!p.active || p.dead)
+                    continue;
+
+                
+                float XYDistance =(float) (offset / Math.Sqrt(2)); // offset = sqrt(x^2 + x^2)
+
+                float left = p.Center.X - XYDistance;
+                float right = p.Center.X + XYDistance;
+                float top = p.Center.Y - XYDistance;
+                float bottom = p.Center.Y + XYDistance;
+                float playerCenterX = p.Center.X;
+                float playerCenterY = p.Center.Y;
+
+                if (NPC.ai[StateTimerSlot] == SpawnTick)
+                {
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(left, top), new Vector2(speed, speed), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(right, top), new Vector2(-speed, speed), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(left, bottom), new Vector2(speed, -speed), projType, damage, 0f);
+                    Projectile.NewProjectile(NPC.GetSource_FromAI(), new Vector2(right, bottom), new Vector2(-speed, -speed), projType, damage, 0f);
+                }
+
+
+
+            }
+        }
+
+
 
 
 
