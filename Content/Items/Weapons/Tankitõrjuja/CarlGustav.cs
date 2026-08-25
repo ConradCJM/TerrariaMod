@@ -32,6 +32,9 @@ namespace SomethingCreative.Content.Items.Weapons.Tankitõrjuja
             Item.rare = ItemRarityID.Orange;
             Item.crit = 6;
             Item.shootSpeed = 0f;
+            Item.width = 670;
+            Item.height = 207;
+            Item.scale = 0.25f;
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
