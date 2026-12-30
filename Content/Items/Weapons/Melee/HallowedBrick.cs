@@ -26,7 +26,7 @@ namespace SomethingCreative.Content.Items.Weapons.Melee
             Item.useTime = 7;
 
             Item.scale = 3.22f;
-            Item.crit = -18;
+            Item.crit = -15;
             
             Item.rare = ItemRarityID.Yellow;
             

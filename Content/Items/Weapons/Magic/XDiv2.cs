@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using SomethingCreative.Content.Projectiles.XDiv2;
+using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -39,7 +40,7 @@ namespace SomethingCreative.Content.Items.Weapons.Magic
             player.direction = direction.X >= 0 ? 1 : -1;
         }
 
-        public override bool? UseItem(Player player)
+        public override Nullable<bool> UseItem(Player player)/* tModPorter Suggestion: Return null instead of false */
         {
 
             int manaUsed = player.statMana;

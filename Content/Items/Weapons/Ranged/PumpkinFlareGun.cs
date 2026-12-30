@@ -51,7 +51,7 @@ namespace SomethingCreative.Content.Items.Weapons.Ranged
             Item.UseSound = SoundID.Item122 with { PitchVariance = 0.1f, Pitch = 0.3f };
         }
 
-        public override bool? UseItem(Player player)
+        public override Nullable<bool> UseItem(Player player)/* tModPorter Suggestion: Return null instead of false */
         {
             var modPlayer = player.GetModPlayer<SkibidiPlayer>();
             modPlayer.flareCoolDown = 60 * 45;//(60 ticks/1 second) * 45 seconds

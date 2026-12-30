@@ -1,7 +1,7 @@
 ﻿using Terraria;
 using Terraria.ModLoader;
 
-//custom class for julian
+//custom class
 
 namespace SomethingCreative.Content.Classes
 {

@@ -134,9 +134,7 @@ namespace SomethingCreative.Content.Items.Weapons.Tankitõrjuja
         }
 
 
-        public override void DrawBehind(int index, List<int> behindNPCsAndTiles,
-    List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers,
-    List<int> overWiresUI)
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             overPlayers.Add(index); // draw on top of player
         }
